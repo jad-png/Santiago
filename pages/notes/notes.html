@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes Admin - GeoFleete Pro</title>
+    <link rel="stylesheet" href="../../css/pages/notes.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="notesContainer" class="notes-container">
+        <div class="notes-header">
+            <h2 class="notes-title">
+                <i class="fas fa-sticky-note"></i> Notes Admin
+            </h2>
+            <div class="notes-actions">
+                <button id="saveNotesBtn" class="btn btn-success" title="Enregistrer les notes">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+                <button id="clearNotesBtn" class="btn btn-secondary" title="Effacer les notes">
+                    <i class="fas fa-trash"></i> Effacer
+                </button>
+            </div>
+        </div>
+
+        <div class="notes-editor">
+            <textarea 
+                id="notesTextarea" 
+                class="notes-textarea"
+                placeholder="Écrivez vos notes ici... Les modifications sont sauvegardées automatiquement."
+            ></textarea>
+        </div>
+
+        <div class="notes-footer">
+            <div class="notes-stats">
+                <span class="stat-item">
+                    <i class="fas fa-align-left"></i>
+                    <span>Caractères: <strong id="charCount">0</strong></span>
+                </span>
+                <span class="stat-item">
+                    <i class="fas fa-list"></i>
+                    <span>Lignes: <strong id="lineCount">0</strong></span>
+                </span>
+                <span class="stat-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Dernière mise à jour: <strong id="lastSaved">Jamais</strong></span>
+                </span>
+            </div>
+            <div class="notes-status">
+                <span id="saveStatus" class="status-indicator">Prêt</span>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../../js/pages/notes.js"></script>
+</body>
+</html>

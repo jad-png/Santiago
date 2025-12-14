@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Achats - GeoFleete Pro</title>
+    <link rel="stylesheet" href="../../css/pages/purchases.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Main Purchases Table -->
+    <div id="purchasesContainer" class="purchases-container">
+        <div class="purchases-header">
+            <h2 class="purchases-title">Gestion Achats</h2>
+            <span class="purchases-badge" id="purchasesBadge">0</span>
+            <button class="btn btn-primary" id="addPurchaseBtn">
+                <i class="fas fa-plus"></i> Nouvel Achat
+            </button>
+        </div>
+
+        <!-- Purchases Controls -->
+        <div class="purchases-controls">
+            <div class="date-filter">
+                <label for="monthFilter">Mois/Année:</label>
+                <select id="monthFilter" class="form-control">
+                    <option value="">Tous les mois</option>
+                    <option value="2025-12">Décembre 2025</option>
+                    <option value="2025-11">Novembre 2025</option>
+                    <option value="2025-10">Octobre 2025</option>
+                    <option value="2025-09">Septembre 2025</option>
+                </select>
+            </div>
+            <div class="brand-filter">
+                <label for="brandFilter">Marque:</label>
+                <select id="brandFilter" class="form-control">
+                    <option value="">Toutes les marques</option>
+                    <option value="TK103">TK103</option>
+                    <option value="Coban">Coban</option>
+                    <option value="Teltonika">Teltonika</option>
+                    <option value="Quectel">Quectel</option>
+                    <option value="u-blox">u-blox</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Purchases Table -->
+        <div class="card">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Marque</th>
+                        <th style="text-align: right;">Qté</th>
+                        <th style="text-align: right;">P.U. (DH)</th>
+                        <th style="text-align: right;">Total (DH)</th>
+                        <th>Note</th>
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="purchasesTableBody">
+                    <!-- Purchases loaded dynamically -->
+                </tbody>
+            </table>
+            <div class="table-info">
+                Total: <span id="purchasesTotal">0</span> achats | 
+                Montant total: <span id="purchasesTotalAmount">0</span> DH
+            </div>
+        </div>
+
+        <!-- Purchases Summary Stats -->
+        <div class="purchases-summary">
+            <div class="summary-stat">
+                <div class="stat-icon"><i class="fas fa-shopping-bag"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Achats</div>
+                    <div class="stat-value" id="summaryTotalPurchases">0</div>
+                </div>
+            </div>
+            <div class="summary-stat">
+                <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Montant Total</div>
+                    <div class="stat-value" id="summaryTotalAmount">0 DH</div>
+                </div>
+            </div>
+            <div class="summary-stat">
+                <div class="stat-icon"><i class="fas fa-cube"></i></div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Qté</div>
+                    <div class="stat-value" id="summaryTotalQty">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="../../js/pages/purchases.js"></script>
+</body>
+</html>

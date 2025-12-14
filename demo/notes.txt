@@ -1,0 +1,14 @@
+gestion de client  : l'ajoute d'un nouveua client, si il est particu ou bien un agence, avec ses propres details (nom, email, numer de telephone, addresse)
+
+gestion de compte client; ou ils affichient total, tol.versé, reste, avec une button pour affichier les commandes faite par le meme client, en affichient aussi toutes les ventes.
+
+gestion de commandes en affichiant : 
+    - CLIENT. TOTAL. RESTE. SOLDEE. TAXABLE + BUTTON DE DETAILS
+
+automatisation d'achats ou il choisir la marque de gps basee sur e type gps selectoiner par le client en tempt ou il effectuer un commande specifiaue avec la date d'chats le prix totale, plus le prix verser et le reste du payment;
+
+ajoutent un plain text ou vous pouvew en tant au'un admin de ecrire vos notes 
+
+import + export of data in a custom tble 
+
+total du 

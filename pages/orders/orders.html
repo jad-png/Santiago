@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Commandes - GeoFleete Pro</title>
+    <link rel="stylesheet" href="../../css/global.css">
+    <link rel="stylesheet" href="../../css/pages/orders_management.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body style="background: var(--secondary-50); padding: 2rem;">
+    <div style="max-width: 1400px; margin: 0 auto;">
+        <div class="section-header orders-header">
+            <div class="orders-title-section">
+                <h2>Liste des ventes</h2>
+                <span class="orders-badge">17</span>
+            </div>
+            <div class="orders-controls">
+                <div class="date-filter">
+                    <label>Filtrer par:</label>
+                    <select class="form-control">
+                        <option value="">Tous les mois</option>
+                        <option value="2025-11" selected>Novembre 2025</option>
+                        <option value="2025-10">Octobre 2025</option>
+                        <option value="2025-09">Septembre 2025</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nouvelle vente
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th style="width: 12%;">Date</th>
+                        <th style="width: 15%;">N° Commande</th>
+                        <th style="width: 18%;">Clients</th>
+                        <th style="width: 20%;">Type</th>
+                        <th style="width: 10%; text-align: right;">PU</th>
+                        <th style="width: 8%; text-align: right;">Qté</th>
+                        <th style="width: 12%; text-align: right;">Total</th>
+                        <th style="width: 10%; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="order-row">
+                        <td><strong>2025-11-29</strong></td>
+                        <td><code>b91339b1</code></td>
+                        <td>MIZA EQUIPEMENT</td>
+                        <td><span class="badge badge-info">Boitier+Abon+Sim</span></td>
+                        <td style="text-align: right; font-weight: 500;">450 DH</td>
+                        <td style="text-align: right; font-weight: 500;">3</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--primary-600);">1,350 DH</td>
+                        <td style="text-align: center;">
+                            <div class="order-actions">
+                                <span class="status-badge delivered">Livrée</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="order-row">
+                        <td><strong>2025-11-28</strong></td>
+                        <td><code>c2234a12</code></td>
+                        <td>Société Alpha</td>
+                        <td><span class="badge badge-info">GPS Standard</span></td>
+                        <td style="text-align: right; font-weight: 500;">380 DH</td>
+                        <td style="text-align: right; font-weight: 500;">2</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--primary-600);">760 DH</td>
+                        <td style="text-align: center;">
+                            <div class="order-actions">
+                                <span class="status-badge pending">En cours</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="order-row">
+                        <td><strong>2025-11-27</strong></td>
+                        <td><code>d332ab21</code></td>
+                        <td>Société X</td>
+                        <td><span class="badge badge-info">Installation</span></td>
+                        <td style="text-align: right; font-weight: 500;">420 DH</td>
+                        <td style="text-align: right; font-weight: 500;">1</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--primary-600);">420 DH</td>
+                        <td style="text-align: center;">
+                            <div class="order-actions">
+                                <span class="status-badge cancelled">Annulée</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="order-row">
+                        <td><strong>2025-11-26</strong></td>
+                        <td><code>e441bc32</code></td>
+                        <td>BTP Maroc</td>
+                        <td><span class="badge badge-info">GPS Premium+Cam</span></td>
+                        <td style="text-align: right; font-weight: 500;">630 DH</td>
+                        <td style="text-align: right; font-weight: 500;">3</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--primary-600);">1,890 DH</td>
+                        <td style="text-align: center;">
+                            <div class="order-actions">
+                                <span class="status-badge delivered">Livrée</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="order-row">
+                        <td><strong>2025-11-25</strong></td>
+                        <td><code>f551cd43</code></td>
+                        <td>Express Delivery</td>
+                        <td><span class="badge badge-info">GPS Standard</span></td>
+                        <td style="text-align: right; font-weight: 500;">475 DH</td>
+                        <td style="text-align: right; font-weight: 500;">2</td>
+                        <td style="text-align: right; font-weight: 600; color: var(--primary-600);">950 DH</td>
+                        <td style="text-align: center;">
+                            <div class="order-actions">
+                                <span class="status-badge pending">En cours</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Floating Summary Stats -->
+            <div class="orders-summary">
+                <div class="summary-stat">
+                    <i class="fas fa-shopping-cart"></i>
+                    <div>
+                        <span class="stat-label">Total enregistrements</span>
+                        <span class="stat-value">17</span>
+                    </div>
+                </div>
+                <div class="summary-stat">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div>
+                        <span class="stat-label">Montant total (DH)</span>
+                        <span class="stat-value">19,590 DH</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoFleete Pro | Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-50: #eff6ff; --primary-100: #dbeafe; --primary-200: #bfdbfe;
+            --primary-300: #93c5fd; --primary-400: #60a5fa; --primary-500: #3b82f6;
+            --primary-600: #2563eb; --primary-700: #1d4ed8; --primary-800: #1e40af;
+            --primary-900: #1e3a8a; --primary-950: #172554;
+            --secondary-50: #f8fafc; --secondary-100: #f1f5f9; --secondary-200: #e2e8f0;
+            --secondary-300: #cbd5e1; --secondary-400: #94a3b8; --secondary-500: #64748b;
+            --secondary-600: #475569; --secondary-700: #334155; --secondary-800: #1e293b;
+            --secondary-900: #0f172a;
+            --success-50: #f0fdf4; --success-500: #22c55e; --success-600: #16a34a;
+            --warning-50: #fefce8; --warning-500: #eab308; --warning-600: #ca8a04;
+            --danger-50: #fef2f2; --danger-500: #ef4444; --danger-600: #dc2626;
+            --info-50: #f0f9ff; --info-500: #0ea5e9; --info-600: #0284c7;
+            --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+            --space-6: 1.5rem; --space-8: 2rem;
+            --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem; --radius-xl: 1rem;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05); --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --transition-fast: 150ms ease; --transition-base: 250ms ease;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { font-size: 16px; }
+        body { font-family: 'Inter', sans-serif; font-weight: 400; line-height: 1.5;
+            color: var(--secondary-900); background-color: var(--secondary-50);
+            overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        
+        .loading-screen { position: fixed; inset: 0; background: linear-gradient(135deg, var(--primary-50) 0%, var(--secondary-50) 100%);
+            display: flex; align-items: center; justify-content: center; z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease; }
+        .loading-screen.hidden { opacity: 0; visibility: hidden; }
+        .loading-content { text-align: center; }
+        .loading-spinner { width: 60px; height: 60px; border: 4px solid var(--primary-100);
+            border-top-color: var(--primary-600); border-radius: 50%; margin: 0 auto var(--space-4);
+            animation: spin 1s linear infinite; }
+        .loading-text { color: var(--secondary-600); font-size: 1.125rem; font-weight: 500; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .toast-container { position: fixed; top: var(--space-4); right: var(--space-4); z-index: 9998;
+            display: flex; flex-direction: column; gap: var(--space-2); max-width: 400px; }
+        .toast { background: white; border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4);
+            box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: var(--space-3);
+            animation: slideInRight 0.3s ease; max-width: 400px; border-left: 4px solid var(--primary-600); }
+        .toast.success { border-left-color: var(--success-600); }
+        .toast.error { border-left-color: var(--danger-600); }
+        .toast.warning { border-left-color: var(--warning-600); }
+        .toast.info { border-left-color: var(--info-600); }
+        .toast-icon { font-size: 1.25rem; flex-shrink: 0; }
+        .toast-content { flex: 1; }
+        .toast-title { font-weight: 600; font-size: 0.875rem; margin-bottom: 2px; }
+        .toast-message { font-size: 0.875rem; color: var(--secondary-600); }
+        .toast-close { background: none; border: none; color: var(--secondary-400); cursor: pointer;
+            padding: var(--space-1); border-radius: var(--radius-sm); transition: color var(--transition-fast); }
+        .toast-close:hover { color: var(--secondary-600); }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); } }
+        
+        .auth-section { min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: var(--space-4); position: relative; overflow: hidden; }
+        .auth-background { position: absolute; inset: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            filter: saturate(1.2); z-index: -2; }
+        .auth-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); z-index: -1; }
+        .auth-container { width: 100%; max-width: 440px; margin: 0 auto; }
+        .auth-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: var(--radius-xl);
+            padding: var(--space-8); box-shadow: var(--shadow-lg); border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: slideUp 0.5s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); } }
+        .auth-header { text-align: center; margin-bottom: var(--space-6); }
+        .auth-header .logo { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+        .logo-img { width: 64px; height: 64px; border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%); color: white;
+            display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700;
+            border: 3px solid var(--primary-100); }
+        .auth-header .logo h1 { font-size: 2rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0; }
+        .auth-subtitle { color: var(--secondary-500); font-size: 0.875rem; margin: 0; }
+        
+        .tabs { display: flex; background: var(--secondary-100); border-radius: var(--radius-lg);
+            padding: var(--space-1); margin-bottom: var(--space-6); }
+        .tab-btn { flex: 1; padding: var(--space-3) var(--space-4); border: none; background: none;
+            border-radius: var(--radius-md); font-weight: 600; font-size: 0.875rem; color: var(--secondary-600);
+            cursor: pointer; transition: all var(--transition-base); display: flex; align-items: center;
+            justify-content: center; gap: var(--space-2); }
+        .tab-btn:hover { color: var(--primary-600); background: rgba(255, 255, 255, 0.5); }
+        .tab-btn.active { background: white; color: var(--primary-600); box-shadow: var(--shadow-sm); }
+        
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        .form-group { margin-bottom: var(--space-4); }
+        .form-row { display: flex; gap: var(--space-4); margin-bottom: var(--space-4); }
+        .form-row .form-group { flex: 1; margin-bottom: 0; }
+        .form-group label { display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem;
+            font-weight: 500; color: var(--secondary-700); margin-bottom: var(--space-2); }
+        .form-group label i { color: var(--primary-500); width: 16px; text-align: center; }
+        .form-group input { width: 100%; padding: var(--space-3) var(--space-4); border: 2px solid var(--secondary-200);
+            border-radius: var(--radius-lg); font-size: 1rem; transition: all var(--transition-fast); background: white; }
+        .form-group input:focus { outline: none; border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .password-input { position: relative; }
+        .password-input input { padding-right: 50px; }
+        .toggle-password { position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--secondary-400); cursor: pointer; padding: var(--space-1);
+            border-radius: var(--radius-sm); transition: color var(--transition-fast); }
+        .toggle-password:hover { color: var(--secondary-600); }
+        
+        .form-options { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-6); }
+        .checkbox { display: flex; align-items: center; gap: var(--space-2); cursor: pointer;
+            font-size: 0.875rem; color: var(--secondary-600); }
+        .checkbox input[type="checkbox"] { width: 16px; height: 16px; border: 2px solid var(--secondary-300);
+            border-radius: var(--radius-sm); cursor: pointer; }
+        .forgot-password { color: var(--primary-600); text-decoration: none; font-size: 0.875rem;
+            font-weight: 500; transition: color var(--transition-fast); }
+        .forgot-password:hover { color: var(--primary-800); text-decoration: underline; }
+        .form-error { color: var(--danger-600); font-size: 0.75rem; margin-top: var(--space-1); display: none; }
+        .form-error.show { display: block; }
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+            padding: var(--space-3) var(--space-6); border: none; border-radius: var(--radius-lg);
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: all var(--transition-base);
+            text-decoration: none; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            color: white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35); }
+        .btn-lg { padding: var(--space-4) var(--space-8); font-size: 1.125rem; }
+        .btn-block { width: 100%; }
+        .btn-icon { padding: var(--space-2); border: none; background: none; color: var(--secondary-500);
+            cursor: pointer; border-radius: var(--radius-sm); transition: all var(--transition-fast); }
+        .btn-icon:hover { background: var(--secondary-100); color: var(--primary-600); }
+        .btn-icon.danger:hover { background: var(--danger-50); color: var(--danger-600); }
+        
+        .auth-divider { display: flex; align-items: center; margin: var(--space-6) 0; color: var(--secondary-400);
+            font-size: 0.875rem; }
+        .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: var(--secondary-200); }
+        .auth-divider span { padding: 0 var(--space-3); }
+        .social-login { display: flex; gap: var(--space-4); margin-bottom: var(--space-6); }
+        .btn-social { flex: 1; padding: var(--space-3); border: 2px solid var(--secondary-200); background: white;
+            border-radius: var(--radius-lg); font-weight: 600; color: var(--secondary-700); cursor: pointer;
+            transition: all var(--transition-fast); display: flex; align-items: center; justify-content: center;
+            gap: var(--space-2); }
+        .btn-social.google:hover { border-color: #DB4437; color: #DB4437; }
+        .btn-social.microsoft:hover { border-color: #00A4EF; color: #00A4EF; }
+        .auth-footer { text-align: center; margin-top: var(--space-6); padding-top: var(--space-4);
+            border-top: 1px solid var(--secondary-200); }
+        .auth-footer p { color: var(--secondary-500); font-size: 0.875rem; margin-bottom: var(--space-2); }
+        .auth-footer a { color: var(--primary-600); text-decoration: none; }
+        .auth-footer a:hover { text-decoration: underline; }
+        .copyright { font-size: 0.75rem; color: var(--secondary-400); }
+        
+        .app-section { min-height: 100vh; display: flex; }
+        .sidebar { width: 280px; background: linear-gradient(180deg, var(--primary-900) 0%, var(--primary-800) 100%);
+            color: white; display: flex; flex-direction: column; transition: all var(--transition-base);
+            flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; z-index: 1000; }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar-header { padding: var(--space-6) var(--space-4); display: flex; align-items: center;
+            justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidebar-header .logo { display: flex; align-items: center; gap: var(--space-3); }
+        .sidebar.collapsed .logo { justify-content: center; }
+        .sidebar-header .logo-img { width: 48px; height: 48px; font-size: 1.25rem; }
+        .logo-text { display: flex; flex-direction: column; }
+        .sidebar.collapsed .logo-text { display: none; }
+        .logo-text h1 { font-size: 1.125rem; font-weight: 700; margin: 0; line-height: 1.2; }
+        .logo-subtitle { font-size: 0.75rem; opacity: 0.8; }
+        .sidebar-toggle { background: rgba(255, 255, 255, 0.1); border: none; color: white;
+            width: 32px; height: 32px; border-radius: var(--radius-md); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all var(--transition-fast); }
+        .sidebar-toggle:hover { background: rgba(255, 255, 255, 0.2); }
+        .sidebar.collapsed .sidebar-toggle i { transform: rotate(180deg); }
+        
+        .user-profile { padding: var(--space-4); display: flex; align-items: center; gap: var(--space-3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .sidebar.collapsed .user-profile { flex-direction: column; padding: var(--space-4) var(--space-2); }
+        .user-avatar { position: relative; }
+        .user-avatar img { width: 50px; height: 50px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.2);
+            object-fit: cover; }
+        .user-status { position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px;
+            border-radius: 50%; border: 2px solid var(--primary-800); }
+        .user-status.online { background: var(--success-500); }
+        .user-info { flex: 1; }
+        .sidebar.collapsed .user-info { display: none; }
+        .user-info h3 { font-size: 1rem; font-weight: 600; margin: 0 0 2px 0; }
+        .user-role { font-size: 0.75rem; opacity: 0.8; margin: 0; }
+        
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: var(--space-4) 0; }
+        .nav-section { margin-bottom: var(--space-4); }
+        .nav-section:last-child { margin-bottom: 0; }
+        .nav-section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.5px; opacity: 0.6; padding: 0 var(--space-4) var(--space-2); margin: 0; }
+        .sidebar.collapsed .nav-section-title { display: none; }
+        .nav-section ul { list-style: none; padding: 0; margin: 0; }
+        .nav-link { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+            color: rgba(255, 255, 255, 0.8); text-decoration: none; font-weight: 500; font-size: 0.875rem;
+            transition: all var(--transition-fast); position: relative; }
+        .sidebar.collapsed .nav-link { justify-content: center; padding: var(--space-3); }
+        .nav-link i { font-size: 1.125rem; width: 24px; text-align: center; flex-shrink: 0; }
+        .sidebar.collapsed .nav-link span { display: none; }
+        .nav-link:hover { background: rgba(255, 255, 255, 0.1); color: white; }
+        .nav-link.active { background: rgba(255, 255, 255, 0.15); color: white; }
+        .nav-link.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: white; }
+        .nav-badge { margin-left: auto; background: rgba(255, 255, 255, 0.2); color: white;
+            font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+            min-width: 20px; text-align: center; }
+        .badge-danger { background: var(--danger-500); }
+        .sidebar-footer { padding: var(--space-4); border-top: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-logout { display: flex; align-items: center; gap: var(--space-3); width: 100%;
+            padding: var(--space-3) var(--space-4); background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-lg); color: #fecaca;
+            font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all var(--transition-fast); }
+        .btn-logout:hover { background: rgba(239, 68, 68, 0.2); }
+        .sidebar.collapsed .btn-logout span { display: none; }
+        
+        .main-content { flex: 1; margin-left: 280px; display: flex; flex-direction: column;
+            min-height: 100vh; transition: margin-left var(--transition-base); }
+        .sidebar.collapsed ~ .main-content { margin-left: 80px; }
+        .topbar { background: white; border-bottom: 1px solid var(--secondary-200); padding: 0 var(--space-6);
+            height: 70px; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100; }
+        .topbar-left { display: flex; align-items: center; gap: var(--space-4); }
+        .menu-toggle { background: none; border: none; color: var(--secondary-600); font-size: 1.25rem;
+            cursor: pointer; padding: var(--space-2); border-radius: var(--radius-md); display: none;
+            transition: all var(--transition-fast); }
+        .menu-toggle:hover { background: var(--secondary-100); color: var(--primary-600); }
+        
+        .breadcrumb ol { display: flex; align-items: center; list-style: none; padding: 0; margin: 0; gap: var(--space-2); }
+        .breadcrumb li { display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem; color: var(--secondary-600); }
+        .breadcrumb li:not(:last-child)::after { content: '/'; margin-left: var(--space-2); color: var(--secondary-400); }
+        .breadcrumb a { color: var(--primary-600); text-decoration: none; font-weight: 500; }
+        .breadcrumb a:hover { text-decoration: underline; }
+        .topbar-right { display: flex; align-items: center; gap: var(--space-6); }
+        .search-wrapper { position: relative; }
+        .search-box { position: relative; width: 320px; }
+        .search-icon { position: absolute; left: var(--space-3); top: 50%; transform: translateY(-50%);
+            color: var(--secondary-400); font-size: 0.875rem; }
+        .search-box input { width: 100%; padding: var(--space-2) var(--space-3) var(--space-2) 36px;
+            border: 2px solid var(--secondary-200); border-radius: var(--radius-lg); font-size: 0.875rem;
+            transition: all var(--transition-fast); background: var(--secondary-50); }
+        .search-box input:focus { outline: none; border-color: var(--primary-500); background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .search-results { position: absolute; top: calc(100% + var(--space-2)); left: 0; right: 0;
+            background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+            border: 1px solid var(--secondary-200); max-height: 400px; overflow-y: auto; display: none; z-index: 100; }
+        .search-results.show { display: block; }
+        .user-menu { position: relative; }
+        .user-menu-btn { display: flex; align-items: center; gap: var(--space-3); background: none; border: none;
+            padding: var(--space-2); border-radius: var(--radius-lg); cursor: pointer; transition: all var(--transition-fast); }
+        .user-menu-btn:hover { background: var(--secondary-100); }
+        .user-menu-btn img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-100); }
+        .user-name { font-weight: 500; color: var(--secondary-700); font-size: 0.875rem; }
+        
+        .content-area { flex: 1; padding: var(--space-6); overflow-y: auto; }
+        .view { display: none; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .welcome-banner { background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);
+            border-radius: var(--radius-xl); padding: var(--space-8); color: white; margin-bottom: var(--space-6);
+            position: relative; overflow: hidden; }
+        .welcome-banner::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 40%;
+            background: rgba(255, 255, 255, 0.1); opacity: 0.1; }
+        .welcome-content h1 { font-size: 2rem; font-weight: 700; margin-bottom: var(--space-2); }
+        .welcome-content p { font-size: 1.125rem; opacity: 0.9; margin-bottom: var(--space-4); }
+        .welcome-stats { display: flex; gap: var(--space-6); }
+        .welcome-stats .stat { display: flex; align-items: center; gap: var(--space-2);
+            font-size: 0.875rem; opacity: 0.9; }
+        .welcome-stats .stat i { font-size: 1.125rem; }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-6); }
+        .kpi-card { background: white; border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--shadow-md);
+            border: 1px solid var(--secondary-200); transition: all var(--transition-base); display: flex;
+            gap: var(--space-4); align-items: center; }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .kpi-card.primary { border-top: 4px solid var(--primary-600); }
+        .kpi-card.success { border-top: 4px solid var(--success-600); }
+        .kpi-card.info { border-top: 4px solid var(--info-600); }
+        .kpi-card.warning { border-top: 4px solid var(--warning-600); }
+        .kpi-icon { width: 56px; height: 56px; border-radius: var(--radius-lg); display: flex;
+            align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .kpi-card.primary .kpi-icon { background: var(--primary-50); color: var(--primary-600); }
+        .kpi-card.success .kpi-icon { background: var(--success-50); color: var(--success-600); }
+        .kpi-card.info .kpi-icon { background: var(--info-50); color: var(--info-600); }
+        .kpi-card.warning .kpi-icon { background: var(--warning-50); color: var(--warning-600); }
+        .kpi-content { flex: 1; }
+        .kpi-value { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; color: var(--secondary-900); }
+        .kpi-label { font-size: 0.875rem; color: var(--secondary-600); margin-bottom: var(--space-2); }
+        .kpi-trend { display: flex; align-items: center; gap: var(--space-1); font-size: 0.75rem; font-weight: 500; }
+        .kpi-trend.positive { color: var(--success-600); }
+        .kpi-trend.negative { color: var(--danger-600); }
+        
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-6); margin-bottom: var(--space-6); }
+        .chart-card { background: white; border-radius: var(--radius-xl); padding: var(--space-6);
+            box-shadow: var(--shadow-md); border: 1px solid var(--secondary-200); }
+        .chart-header { margin-bottom: var(--space-6); }
+        .chart-header h3 { font-size: 1.125rem; font-weight: 600; color: var(--secondary-900); margin: 0; }
+        .chart-container { position: relative; height: 250px; }
+        .activity-section { background: white; border-radius: var(--radius-xl); padding: var(--space-6);
+            box-shadow: var(--shadow-md); border: 1px solid var(--secondary-200); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); }
+        .section-header h2, .section-header h3 { font-size: 1.125rem; font-weight: 600; color: var(--secondary-900); margin: 0; }
+        .view-all { color: var(--primary-600); text-decoration: none; font-size: 0.875rem; font-weight: 500; }
+        .view-all:hover { text-decoration: underline; }
+        .activity-list { display: flex; flex-direction: column; gap: var(--space-3); }
+        .activity-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3);
+            border-radius: var(--radius-lg); transition: all var(--transition-fast); }
+        .activity-item:hover { background: var(--secondary-50); }
+        .activity-icon { width: 40px; height: 40px; border-radius: var(--radius-md); display: flex;
+            align-items: center; justify-content: center; font-size: 1.125rem; flex-shrink: 0; }
+        .activity-item.success .activity-icon { background: var(--success-50); color: var(--success-600); }
+        .activity-item.warning .activity-icon { background: var(--warning-50); color: var(--warning-600); }
+        .activity-item.info .activity-icon { background: var(--info-50); color: var(--info-600); }
+        .activity-content { flex: 1; }
+        .activity-title { font-weight: 500; font-size: 0.875rem; color: var(--secondary-800); margin-bottom: 2px; }
+        .activity-description { font-size: 0.875rem; color: var(--secondary-600); margin-bottom: 2px; }
+        .activity-time { font-size: 0.75rem; color: var(--secondary-500); }
+        
+        .card { background: white; border-radius: var(--radius-xl); padding: var(--space-6);
+            box-shadow: var(--shadow-md); border: 1px solid var(--secondary-200); }
+        .table { width: 100%; border-collapse: collapse; margin-top: var(--space-4); }
+        .table thead th { text-align: left; padding: var(--space-3) var(--space-4); font-size: 0.75rem;
+            color: var(--secondary-500); background: var(--secondary-50); border-bottom: 1px solid var(--secondary-200);
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .table tbody td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--secondary-100);
+            font-size: 0.875rem; color: var(--secondary-700); }
+        .table tbody tr:hover { background: var(--secondary-50); }
+        .table-actions { display: flex; gap: var(--space-2); }
+        .action-btn { padding: var(--space-1) var(--space-2); border: none; background: none; cursor: pointer;
+            border-radius: var(--radius-sm); font-size: 0.875rem; transition: all var(--transition-fast); }
+        .action-btn.edit { color: var(--primary-600); }
+        .action-btn.edit:hover { background: var(--primary-50); }
+        .action-btn.delete { color: var(--danger-600); }
+        .action-btn.delete:hover { background: var(--danger-50); }
+        .action-btn.view { color: var(--info-600); }
+        .action-btn.view:hover { background: var(--info-50); }
+        
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: var(--success-50); color: var(--success-700); }
+        .badge-info { background: var(--info-50); color: var(--info-700); }
+        .badge-warning { background: var(--warning-50); color: var(--warning-700); }
+        .badge-danger { background: var(--danger-50); color: var(--danger-700); }
+        .status { display: flex; align-items: center; gap: var(--space-2); font-size: 0.875rem; font-weight: 500; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .status.active .status-dot { background: var(--success-500); }
+        .status.inactive .status-dot { background: var(--secondary-400); }
+        .main-footer { background: white; border-top: 1px solid var(--secondary-200); padding: var(--space-4) var(--space-6); text-align: center; }
+        .main-footer p { color: var(--secondary-600); font-size: 0.875rem; margin: 0; }
+        
+        .modal-container { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center;
+            justify-content: center; padding: var(--space-4); background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(4px); }
+        .modal-container.show { display: flex; }
+        .modal { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-xl);
+            width: 100%; max-width: 500px; max-height: 90vh; overflow: hidden; animation: slideUp 0.3s ease; }
+        .modal-header { padding: var(--space-4); border-bottom: 1px solid var(--secondary-200);
+            display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 1.25rem; font-weight: 600; color: var(--secondary-900); margin: 0; }
+        .modal-close { background: none; border: none; color: var(--secondary-500); font-size: 1.25rem;
+            cursor: pointer; padding: var(--space-1); border-radius: var(--radius-sm); transition: all var(--transition-fast); }
+        .modal-close:hover { background: var(--secondary-100); color: var(--secondary-700); }
+        .modal-body { padding: var(--space-4); max-height: 60vh; overflow-y: auto; }
+        .modal-footer { padding: var(--space-4); border-top: 1px solid var(--secondary-200);
+            display: flex; justify-content: flex-end; gap: var(--space-3); }
+        .modal .form-group { margin-bottom: var(--space-4); }
+        .modal .form-group label { display: block; margin-bottom: var(--space-2); font-weight: 500; color: var(--secondary-700); }
+        .modal .form-control { width: 100%; padding: var(--space-2) var(--space-3); border: 2px solid var(--secondary-200);
+            border-radius: var(--radius-md); font-size: 0.875rem; transition: all var(--transition-fast); }
+        .modal .form-control:focus { outline: none; border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        
+        @media (max-width: 1200px) { .charts-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 992px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); width: 280px; }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0 !important; }
+            .menu-toggle { display: block; }
+            .topbar-right { gap: var(--space-4); }
+            .search-box { width: 200px; }
+        }
+        @media (max-width: 576px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+            .search-box { display: none; }
+            .topbar-right { gap: var(--space-2); }
+            .welcome-banner { padding: var(--space-6); }
+            .auth-card { padding: var(--space-6); }
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Chargement de GeoFleete Pro...</p>
+        </div>
+    </div>
+    <div id="toastContainer" class="toast-container"></div>
+    <div id="authSection" class="auth-section">
+        <div class="auth-background"></div>
+        <div class="auth-overlay"></div>
+        <main class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo">
+                        <div class="logo-img">GP</div>
+                        <h1>GeoFleete Pro</h1>
+                    </div>
+                    <p class="auth-subtitle">Gestion intelligente de flotte et suivi GPS</p>
+                </div>
+                <div class="tabs">
+                    <button class="tab-btn active" id="loginTab"><i class="fas fa-sign-in-alt"></i> Connexion</button>
+                    <button class="tab-btn" id="registerTab"><i class="fas fa-user-plus"></i> Inscription</button>
+                </div>
+                <form id="loginForm" class="auth-form active" novalidate>
+                    <div class="form-group">
+                        <label for="loginUsername"><i class="fas fa-user"></i> Nom d'utilisateur</label>
+                        <input type="text" id="loginUsername" name="username" required autocomplete="username" placeholder="Entrez votre nom d'utilisateur">
+                        <div class="form-error" id="loginUsernameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword"><i class="fas fa-lock"></i> Mot de passe</label>
+                        <div class="password-input">
+                            <input type="password" id="loginPassword" name="password" required autocomplete="current-password" placeholder="Entrez votre mot de passe">
+                            <button type="button" class="toggle-password"><i class="fas fa-eye"></i></button>
+                        </div>
+                        <div class="form-error" id="loginPasswordError"></div>
+                    </div>
+                    <div class="form-options">
+                        <label class="checkbox"><input type="checkbox" id="rememberMe" name="rememberMe"><span>Se souvenir de moi</span></label>
+                        <a href="#" class="forgot-password">Mot de passe oublié ?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+                    <div class="auth-divider"><span>Ou continuer avec</span></div>
+                    <div class="social-login">
+                        <button type="button" class="btn-social google"><i class="fab fa-google"></i> Google</button>
+                        <button type="button" class="btn-social microsoft"><i class="fab fa-microsoft"></i> Microsoft</button>
+                    </div>
+                </form>
+                <form id="registerForm" class="auth-form" novalidate style="display: none;">
+                    <div class="form-group">
+                        <label for="registerFullName"><i class="fas fa-user-circle"></i> Nom complet</label>
+                        <input type="text" id="registerFullName" name="fullName" required placeholder="Votre nom complet">
+                        <div class="form-error" id="registerFullNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail"><i class="fas fa-envelope"></i> Adresse email</label>
+                        <input type="email" id="registerEmail" name="email" required autocomplete="email" placeholder="votre@email.com">
+                        <div class="form-error" id="registerEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerCompany"><i class="fas fa-building"></i> Société</label>
+                        <input type="text" id="registerCompany" name="company" required placeholder="Nom de votre société">
+                        <div class="form-error" id="registerCompanyError"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="registerPassword"><i class="fas fa-lock"></i> Mot de passe</label>
+                            <div class="password-input">
+                                <input type="password" id="registerPassword" name="password" required autocomplete="new-password" placeholder="Créez un mot de passe">
+                                <button type="button" class="toggle-password"><i class="fas fa-eye"></i></button>
+                            </div>
+                            <div class="form-error" id="registerPasswordError"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerConfirmPassword"><i class="fas fa-lock"></i> Confirmation</label>
+                            <div class="password-input">
+                                <input type="password" id="registerConfirmPassword" name="confirmPassword" required autocomplete="new-password" placeholder="Confirmez le mot de passe">
+                                <button type="button" class="toggle-password"><i class="fas fa-eye"></i></button>
+                            </div>
+                            <div class="form-error" id="registerConfirmPasswordError"></div>
+                        </div>
+                    </div>
+                    <div class="form-checkbox">
+                        <label class="checkbox"><input type="checkbox" id="acceptTerms" name="acceptTerms" required><span>J'accepte les <a href="#">conditions d'utilisation</a></span></label>
+                        <div class="form-error" id="termsError"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" id="registerBtn"><i class="fas fa-user-plus"></i> Créer mon compte</button>
+                </form>
+                <div class="auth-footer">
+                    <p>En cas de problème : <a href="mailto:support@geofleete-pro.com">support@geofleete-pro.com</a></p>
+                    <p class="copyright">© 2025 GeoFleete Pro</p>
+                </div>
+            </div>
+        </main>
+    </div>
+    <div id="appSection" class="app-section" style="display: none;">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-img">GP</div>
+                    <div class="logo-text"><h1>GeoFleete Pro</h1><span class="logo-subtitle">Dashboard</span></div>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle"><i class="fas fa-chevron-left"></i></button>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar"><img src="https://i.pravatar.cc/100?img=12" alt="Profile"><span class="user-status online"></span></div>
+                <div class="user-info"><h3 id="currentUserName">Admin</h3><p class="user-role" id="currentUserRole">Administrateur</p></div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h4 class="nav-section-title">Principal</h4>
+                    <ul>
+                        <li><a href="#dashboard" class="nav-link active" data-view="dashboard"><i class="fas fa-tachometer-alt"></i><span>Tableau de bord</span></a></li>
+                        <li><a href="#clients" class="nav-link" data-view="clients"><i class="fas fa-users"></i><span>Clients</span><span class="nav-badge" id="clientsCount">5</span></a></li>
+                        <li><a href="#orders" class="nav-link" data-view="orders"><i class="fas fa-shopping-cart"></i><span>Commandes</span><span class="nav-badge" id="ordersCount">5</span></a></li>
+                        <li><a href="#devices" class="nav-link" data-view="devices"><i class="fas fa-satellite-dish"></i><span>Appareils</span><span class="nav-badge" id="devicesCount">5</span></a></li>
+                        <li><a href="#payments" class="nav-link" data-view="payments"><i class="fas fa-credit-card"></i><span>Paiements</span><span class="nav-badge" id="paymentsCount">3</span></a></li>
+                    </ul>
+                </div>
+                <div class="nav-section">
+                    <h4 class="nav-section-title">Outils</h4>
+                    <ul>
+                        <li><a href="#map" class="nav-link" data-view="map"><i class="fas fa-map-marked-alt"></i><span>Carte en direct</span></a></li>
+                        <li><a href="#alerts" class="nav-link" data-view="alerts"><i class="fas fa-bell"></i><span>Alertes</span><span class="nav-badge badge-danger">3</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <div class="sidebar-footer"><button class="btn-logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></button></div>
+        </aside>
+        <div class="main-content" id="mainContent">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                    <nav class="breadcrumb"><ol><li><a href="#dashboard">Tableau de bord</a></li></ol></nav>
+                </div>
+                <div class="topbar-right">
+                    <div class="search-wrapper">
+                        <div class="search-box"><i class="fas fa-search search-icon"></i><input type="text" id="globalSearch" placeholder="Rechercher..."></div>
+                        <div id="searchResults" class="search-results"></div>
+                    </div>
+                    <div class="user-menu"><button class="user-menu-btn" id="userMenuBtn"><img src="https://i.pravatar.cc/100?img=12" alt="Profile"><span class="user-name">Admin</span></button></div>
+                </div>
+            </header>
+            <main class="content-area" id="contentArea">
+                <section class="view active" id="dashboardView">
+                    <div class="welcome-banner">
+                        <div class="welcome-content">
+                            <h1>Bonjour, <span id="userGreeting">Admin</span> ! 👋</h1>
+                            <p>Voici votre tableau de bord GeoFleete Pro.</p>
+                            <div class="welcome-stats">
+                                <div class="stat"><i class="fas fa-calendar-day"></i><span id="currentDate">Chargement...</span></div>
+                                <div class="stat"><i class="fas fa-clock"></i><span id="currentTime">--:--</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-grid">
+                        <div class="kpi-card primary"><div class="kpi-icon"><i class="fas fa-money-bill-wave"></i></div><div class="kpi-content"><h3 class="kpi-value" id="kpiRevenue">DH12,450</h3><p class="kpi-label">Revenu mensuel</p><div class="kpi-trend positive"><i class="fas fa-arrow-up"></i><span>12.5%</span></div></div></div>
+                        <div class="kpi-card success"><div class="kpi-icon"><i class="fas fa-shopping-cart"></i></div><div class="kpi-content"><h3 class="kpi-value" id="kpiOrders">5</h3><p class="kpi-label">Commandes</p><div class="kpi-trend positive"><i class="fas fa-arrow-up"></i><span>8.2%</span></div></div></div>
+                        <div class="kpi-card info"><div class="kpi-icon"><i class="fas fa-users"></i></div><div class="kpi-content"><h3 class="kpi-value" id="kpiClients">5</h3><p class="kpi-label">Clients actifs</p><div class="kpi-trend positive"><i class="fas fa-arrow-up"></i><span>3 nouveaux</span></div></div></div>
+                        <div class="kpi-card warning"><div class="kpi-icon"><i class="fas fa-credit-card"></i></div><div class="kpi-content"><h3 class="kpi-value" id="kpiPayments">DH5,280</h3><p class="kpi-label">Paiements en attente</p><div class="kpi-trend negative"><i class="fas fa-exclamation-circle"></i><span>3 impayés</span></div></div></div>
+                    </div>
+                    <div class="charts-grid">
+                        <div class="chart-card"><div class="chart-header"><h3>Revenu mensuel</h3></div><div class="chart-container"><canvas id="revenueChart" height="250"></canvas></div></div>
+                        <div class="chart-card"><div class="chart-header"><h3>Statut des paiements</h3></div><div class="chart-container"><canvas id="paymentsPie" height="250"></canvas></div></div>
+                    </div>
+                    <div class="activity-section">
+                        <div class="section-header"><h3>Activité récente</h3><a href="#activity" class="view-all">Voir tout</a></div>
+                        <div class="activity-list" id="activityList"></div>
+                    </div>
+                </section>
+                <section class="view" id="clientsView" style="display: none;">
+                    <div class="section-header"><h2>Gestion des clients</h2><button class="btn btn-primary" id="addClientBtn"><i class="fas fa-plus"></i> Nouveau client</button></div>
+                    <div class="card">
+                        <table class="table">
+                            <thead><tr><th>ID</th><th>Nom</th><th>Téléphone</th><th>Email</th><th>Société</th><th>Commandes</th><th>Solde</th><th>Statut</th><th>Actions</th></tr></thead>
+                            <tbody id="clientsTableBody"></tbody>
+                        </table>
+                        <div class="table-info" style="margin-top: 1rem; color: var(--secondary-500); font-size: 0.875rem;">Total: <span id="clientsTotal">0</span> clients</div>
+                    </div>
+                </section>
+                <section class="view" id="ordersView" style="display: none;">
+                    <div class="section-header"><h2>Gestion des commandes</h2><button class="btn btn-primary" id="addOrderBtn"><i class="fas fa-plus"></i> Nouvelle commande</button></div>
+                    <div class="card">
+                        <table class="table">
+                            <thead><tr><th>ID Commande</th><th>Date</th><th>Client</th><th>Durée</th><th>Montant</th><th>Payé</th><th>Reste</th><th>Type</th><th>Statut</th><th>Actions</th></tr></thead>
+                            <tbody id="ordersTableBody"></tbody>
+                        </table>
+                        <div class="table-info" style="margin-top: 1rem; color: var(--secondary-500); font-size: 0.875rem;">Total: <span id="ordersTotal">0</span> commandes</div>
+                    </div>
+                </section>
+                <section class="view" id="devicesView" style="display: none;">
+                    <div class="section-header"><h2>Gestion des appareils GPS</h2><button class="btn btn-primary" id="addDeviceBtn"><i class="fas fa-plus"></i> Nouvel appareil</button></div>
+                    <div class="card">
+                        <table class="table">
+                            <thead><tr><th>ID Appareil</th><th>Nom</th><th>Type</th><th>IMEI</th><th>SIM</th><th>Client</th><th>Véhicule</th><th>Statut</th><th>Dernière activité</th><th>Actions</th></tr></thead>
+                            <tbody id="devicesTableBody"></tbody>
+                        </table>
+                        <div class="table-info" style="margin-top: 1rem; color: var(--secondary-500); font-size: 0.875rem;">Total: <span id="devicesTotal">0</span> appareils</div>
+                    </div>
+                </section>
+                <!-- NOUVELLE SECTION PAIEMENTS -->
+                <section class="view" id="paymentsView" style="display: none;">
+                    <div class="section-header">
+                        <h2>Gestion des paiements</h2>
+                        <div>
+                            <button class="btn btn-primary" id="addPaymentBtn"><i class="fas fa-plus"></i> Nouveau paiement</button>
+                            <button class="btn btn-success" id="exportPaymentsBtn"><i class="fas fa-file-export"></i> Exporter</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="payment-summary" style="margin-bottom: 1.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                            <div class="summary-card" style="background: var(--success-50); padding: 1rem; border-radius: var(--radius-lg); border-left: 4px solid var(--success-600);">
+                                <div style="font-size: 0.875rem; color: var(--secondary-600);">Payés</div>
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success-700);" id="paidAmount">DH0</div>
+                            </div>
+                            <div class="summary-card" style="background: var(--warning-50); padding: 1rem; border-radius: var(--radius-lg); border-left: 4px solid var(--warning-600);">
+                                <div style="font-size: 0.875rem; color: var(--secondary-600);">En attente</div>
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning-700);" id="pendingAmount">DH0</div>
+                            </div>
+                            <div class="summary-card" style="background: var(--danger-50); padding: 1rem; border-radius: var(--radius-lg); border-left: 4px solid var(--danger-600);">
+                                <div style="font-size: 0.875rem; color: var(--secondary-600);">Impayés</div>
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger-700);" id="overdueAmount">DH0</div>
+                            </div>
+                            <div class="summary-card" style="background: var(--info-50); padding: 1rem; border-radius: var(--radius-lg); border-left: 4px solid var(--info-600);">
+                                <div style="font-size: 0.875rem; color: var(--secondary-600);">Total attendu</div>
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--info-700);" id="totalAmount">DH0</div>
+                            </div>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID Paiement</th>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th>Commande</th>
+                                    <th>Montant</th>
+                                    <th>Méthode</th>
+                                    <th>Statut</th>
+                                    <th>Date d'échéance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody"></tbody>
+                        </table>
+                        <div class="table-info" style="margin-top: 1rem; color: var(--secondary-500); font-size: 0.875rem;">
+                            Total: <span id="paymentsTotal">0</span> paiements
+                        </div>
+                    </div>
+                </section>
+            </main>
+            <footer class="main-footer"><p>© 2025 GeoFleete Pro - Tous droits réservés</p></footer>
+        </div>
+        <div id="modalContainer" class="modal-container"></div>
+    </div>
+    <script>
+        class GeoFleeteApp {
+            constructor() {
+                this.currentUser = null; this.currentView = 'dashboard'; this.charts = {}; this.editingItem = null; this.editingType = null;
+                this.demoData = {
+                    clients: [
+                        { id: 1, name: "MIZA EQUIPEMENT", phone: "0600000000", email: "contact@miza-equip.com", company: "MIZA EQUIPEMENT", orders: 12, balance: -1250, status: "active" },
+                        { id: 2, name: "Société Alpha", phone: "0600000001", email: "contact@alpha.com", company: "Alpha Logistics", orders: 3, balance: -760, status: "active" },
+                        { id: 3, name: "Société X", phone: "0600000002", email: "contact@societe-x.com", company: "GeoFleete", orders: 1, balance: 0, status: "inactive" },
+                        { id: 4, name: "BTP Maroc", phone: "0600000003", email: "contact@btp-maroc.com", company: "BTP Maroc SARL", orders: 5, balance: -1890, status: "active" },
+                        { id: 5, name: "Express Delivery", phone: "0600000004", email: "contact@express-delivery.com", company: "Express Delivery", orders: 8, balance: -950, status: "active" }
+                    ],
+                    orders: [
+                        { id: "b91339b1", date: "2025-11-29", client: "MIZA EQUIPEMENT", duration: "12 mois", amount: 1250, paid: 1250, remaining: 0, type: "GPS Premium", status: "livrée" },
+                        { id: "c2234a12", date: "2025-11-28", client: "Société Alpha", duration: "6 mois", amount: 760, paid: 380, remaining: 380, type: "GPS Standard", status: "en cours" },
+                        { id: "d332ab21", date: "2025-11-27", client: "Société X", duration: "3 mois", amount: 420, paid: 0, remaining: 420, type: "Installation", status: "annulée" },
+                        { id: "e441bc32", date: "2025-11-26", client: "BTP Maroc", duration: "24 mois", amount: 1890, paid: 945, remaining: 945, type: "GPS Premium + Caméra", status: "livrée" },
+                        { id: "f551cd43", date: "2025-11-25", client: "Express Delivery", duration: "12 mois", amount: 950, paid: 475, remaining: 475, type: "GPS Standard", status: "en cours" }
+                    ],
+                    devices: [
+                        { id: "GPS-001", name: "Tracker camion 01", type: "GPS Premium", imei: "123456789012345", sim: "212600000001", client: "MIZA EQUIPEMENT", vehicle: "Camion 01", status: "actif", lastActivity: "2025-11-29 14:30" },
+                        { id: "GPS-002", name: "Tracker camionnette 12", type: "GPS Standard", imei: "234567890123456", sim: "212600000002", client: "Société Alpha", vehicle: "Camionnette 12", status: "actif", lastActivity: "2025-11-29 10:15" },
+                        { id: "GPS-003", name: "Tracker camion 07", type: "GPS Premium", imei: "345678901234567", sim: "212600000003", client: "OUHADOU TRANS", vehicle: "Camion 07", status: "hors ligne", lastActivity: "2025-11-28 16:45" },
+                        { id: "GPS-004", name: "Tracker voiture 03", type: "GPS Standard", imei: "456789012345678", sim: "212600000004", client: "Express Delivery", vehicle: "Voiture 03", status: "actif", lastActivity: "2025-11-29 09:20" },
+                        { id: "GPS-005", name: "Tracker utilitaire 05", type: "GPS Économique", imei: "567890123456789", sim: "212600000005", client: "BTP Maroc", vehicle: "Utilitaire 05", status: "maintenance", lastActivity: "2025-11-27 11:00" }
+                    ],
+                    payments: [
+                        { id: "PAY-001", date: "2025-11-29", client: "MIZA EQUIPEMENT", order: "b91339b1", amount: 1250, method: "Virement", status: "payé", dueDate: "2025-11-29" },
+                        { id: "PAY-002", date: "2025-11-28", client: "Société Alpha", order: "c2234a12", amount: 380, method: "Espèces", status: "en attente", dueDate: "2025-12-05" },
+                        { id: "PAY-003", date: "2025-11-27", client: "Société X", order: "d332ab21", amount: 420, method: "Chèque", status: "impayé", dueDate: "2025-11-20" },
+                        { id: "PAY-004", date: "2025-11-26", client: "BTP Maroc", order: "e441bc32", amount: 945, method: "Virement", status: "en attente", dueDate: "2025-12-10" },
+                        { id: "PAY-005", date: "2025-11-25", client: "Express Delivery", order: "f551cd43", amount: 475, method: "Carte", status: "en attente", dueDate: "2025-12-01" }
+                    ]
+                };
+                this.initializeApp();
+            }
+            initializeApp() { this.hideLoadingScreen(); this.initializeAuth(); this.initializeEvents(); this.checkAuthState(); this.initializeDateTime(); }
+            hideLoadingScreen() { setTimeout(() => { const e = document.getElementById('loadingScreen'); e && e.classList.add('hidden'); }, 1000); }
+            initializeAuth() {
+                const e = [{ id: 1, username: 'admin', email: 'admin@geofleete.com', fullName: 'GeoFleete pro', company: 'GeoFleete Pro', password: 'admin123', role: 'admin' }];
+                localStorage.getItem('geofleete_users') || localStorage.setItem('geofleete_users', JSON.stringify(e));
+                localStorage.setItem('geofleete_clients', JSON.stringify(this.demoData.clients));
+                localStorage.setItem('geofleete_orders', JSON.stringify(this.demoData.orders));
+                localStorage.setItem('geofleete_devices', JSON.stringify(this.demoData.devices));
+                localStorage.setItem('geofleete_payments', JSON.stringify(this.demoData.payments));
+            }
+            initializeEvents() { 
+                this.setupAuthEvents(); 
+                this.setupNavigationEvents(); 
+                this.setupDashboardEvents(); 
+                this.setupDataEvents(); 
+                this.setupPaymentEvents();
+            }
+            setupPaymentEvents() {
+                const addPaymentBtn = document.getElementById('addPaymentBtn');
+                const exportPaymentsBtn = document.getElementById('exportPaymentsBtn');
+                
+                if (addPaymentBtn) {
+                    addPaymentBtn.addEventListener('click', () => this.showCrudModal('payment', null));
+                }
+                
+                if (exportPaymentsBtn) {
+                    exportPaymentsBtn.addEventListener('click', () => this.exportPayments());
+                }
+            }
+            setupAuthEvents() {
+                const e = document.getElementById('loginTab'), t = document.getElementById('registerTab');
+                e && t && (e.addEventListener('click', () => this.switchAuthTab('login')), t.addEventListener('click', () => this.switchAuthTab('register')));
+                const o = document.getElementById('loginForm');
+                o && o.addEventListener('submit', e => { e.preventDefault(); this.handleLogin(); });
+                const i = document.getElementById('registerForm');
+                i && i.addEventListener('submit', e => { e.preventDefault(); this.handleRegister(); });
+                document.querySelectorAll('.toggle-password').forEach(e => { e.addEventListener('click', t => { const o = t.target.closest('.password-input').querySelector('input'), i = t.target.querySelector('i'); 'password' === o.type ? (o.type = 'text', i.classList.remove('fa-eye'), i.classList.add('fa-eye-slash')) : (o.type = 'password', i.classList.remove('fa-eye-slash'), i.classList.add('fa-eye')); }); });
+            }
+            switchAuthTab(e) {
+                const t = document.getElementById('loginTab'), o = document.getElementById('registerTab'), i = document.getElementById('loginForm'), n = document.getElementById('registerForm');
+                'login' === e ? (t.classList.add('active'), o.classList.remove('active'), i.classList.add('active'), n.classList.remove('active'), i.style.display = 'block', n.style.display = 'none') : (o.classList.add('active'), t.classList.remove('active'), n.classList.add('active'), i.classList.remove('active'), n.style.display = 'block', i.style.display = 'none');
+            }
+            async handleLogin() {
+                const e = document.getElementById('loginUsername').value.trim(), t = document.getElementById('loginPassword').value;
+                if (!e || !t) return this.showFormError('loginUsernameError', 'Le nom d\'utilisateur est requis'), this.showFormError('loginPasswordError', 'Le mot de passe est requis'), void 0;
+                this.showToast('Connexion en cours...', 'info'), await new Promise(e => setTimeout(e, 500));
+                const o = JSON.parse(localStorage.getItem('geofleete_users') || '[]'), i = o.find(o => o.username === e && o.password === t);
+                if (!i) return this.showToast('Erreur de connexion', 'Nom d\'utilisateur ou mot de passe incorrect', 'error'), void 0;
+                this.currentUser = i, localStorage.setItem('geofleete_current_user', JSON.stringify(i)), this.showToast('Connexion réussie', `Bienvenue ${i.fullName} !`, 'success'), this.showDashboard();
+            }
+            async handleRegister() {
+                const e = document.getElementById('registerFullName').value.trim(), t = document.getElementById('registerEmail').value.trim(), o = document.getElementById('registerCompany').value.trim(), i = document.getElementById('registerPassword').value, n = document.getElementById('registerConfirmPassword').value, r = document.getElementById('acceptTerms').checked, a = this.validateEmail(t);
+                let s = !0;
+                e || (this.showFormError('registerFullNameError', 'Le nom complet est requis'), s = !1), t || !a || (this.showFormError('registerEmailError', 'Adresse email invalide'), s = !1), o || (this.showFormError('registerCompanyError', 'Le nom de la société est requis'), s = !1), i.length < 8 && (this.showFormError('registerPasswordError', 'Le mot de passe doit contenir au moins 8 caractères'), s = !1), i !== n && (this.showFormError('registerConfirmPasswordError', 'Les mots de passe ne correspondent pas'), s = !1), r || (this.showFormError('termsError', 'Vous devez accepter les conditions d\'utilisation'), s = !1);
+                if (!s) return;
+                this.showToast('Création du compte en cours...', 'info'), await new Promise(e => setTimeout(e, 500));
+                const d = JSON.parse(localStorage.getItem('geofleete_users') || '[]'), l = t.split('@')[0], c = { id: d.length + 1, username: l, email: t, fullName: e, company: o, password: i, role: 'user' };
+                d.push(c), localStorage.setItem('geofleete_users', JSON.stringify(d)), this.showToast('Inscription réussie', 'Votre compte a été créé avec succès', 'success'), this.switchAuthTab('login'), document.getElementById('loginUsername').value = l, document.getElementById('loginPassword').value = '';
+            }
+            checkAuthState() { const e = localStorage.getItem('geofleete_current_user'); if (e) try { this.currentUser = JSON.parse(e), this.showDashboard(); } catch (e) { console.warn('Session invalide:', e); } else this.showAuth(); }
+            showAuth() { document.getElementById('authSection').style.display = 'block', document.getElementById('appSection').style.display = 'none'; }
+            showDashboard() { document.getElementById('authSection').style.display = 'none', document.getElementById('appSection').style.display = 'flex', this.updateUserInfo(), this.initializeDashboard(); }
+            updateUserInfo() { if (!this.currentUser) return; document.querySelectorAll('#currentUserName, .user-name').forEach(e => { e.textContent = this.currentUser.fullName; }); const e = document.getElementById('userGreeting'); e && (e.textContent = this.currentUser.fullName.split(' ')[0]); }
+            setupNavigationEvents() {
+                const e = document.getElementById('menuToggle'), t = document.getElementById('sidebarToggle'), o = document.getElementById('sidebar');
+                e && e.addEventListener('click', () => { o.classList.toggle('show'); }), t && t.addEventListener('click', () => { o.classList.toggle('collapsed'); }), document.querySelectorAll('.nav-link').forEach(e => { e.addEventListener('click', t => { t.preventDefault(); const o = e.dataset.view; this.switchView(o), window.innerWidth < 768 && o.classList.remove('show'); }); });
+                const i = document.getElementById('logoutBtn');
+                i && i.addEventListener('click', () => { this.handleLogout(); });
+            }
+            switchView(e) {
+                document.querySelectorAll('.nav-link').forEach(t => { t.classList.remove('active'), t.dataset.view === e && t.classList.add('active'); }), document.querySelectorAll('.view').forEach(t => { t.classList.remove('active'), t.style.display = 'none'; });
+                const t = document.getElementById(`${e}View`);
+                t && (t.classList.add('active'), t.style.display = 'block'), this.loadViewData(e);
+            }
+            setupDashboardEvents() { this.initializeCharts(); this.loadRecentActivity(); }
+            initializeCharts() {
+                Chart.defaults.font.family = 'Inter, system-ui, sans-serif', Chart.defaults.color = '#64748b';
+                const e = document.getElementById('revenueChart');
+                e && (this.charts.revenue = new Chart(e, { type: 'line', data: { labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'], datasets: [{ label: 'Revenu mensuel', data: [8200, 9400, 10020, 8900, 11230, 12500], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', borderWidth: 3, fill: !0, tension: .4, pointBackgroundColor: '#3b82f6', pointBorderColor: '#ffffff', pointBorderWidth: 2, pointRadius: 6 }] }, options: { responsive: !0, maintainAspectRatio: !1, plugins: { legend: { display: !1 } }, scales: { y: { beginAtZero: !0, grid: { color: 'rgba(226, 232, 240, 0.5)' }, ticks: { callback: function(e) { return 'DH' + e.toLocaleString(); } } }, x: { grid: { color: 'rgba(226, 232, 240, 0.5)' } } } } }));
+                const t = document.getElementById('paymentsPie');
+                t && (this.charts.paymentsPie = new Chart(t, { type: 'doughnut', data: { labels: ['Payés', 'En attente', 'Impayés'], datasets: [{ data: [45, 30, 25], backgroundColor: ['#22c55e', '#eab308', '#ef4444'], borderWidth: 2, borderColor: '#ffffff' }] }, options: { responsive: !0, maintainAspectRatio: !1, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { padding: 20, usePointStyle: !0 } } } } }));
+            }
+            loadRecentActivity() {
+                const e = document.getElementById('activityList');
+                e && (e.innerHTML = [
+                    { type: 'success', icon: 'credit-card', title: 'Paiement reçu', description: 'Paiement PAY-001 pour MIZA EQUIPEMENT', time: 'Il y a 5 minutes' },
+                    { type: 'info', icon: 'shopping-cart', title: 'Nouvelle commande', description: 'Commande #B91339B1 pour MIZA EQUIPEMENT', time: 'Il y a 1 heure' },
+                    { type: 'warning', icon: 'exclamation-triangle', title: 'Paiement en retard', description: 'Paiement PAY-003 de Société X en retard', time: 'Il y a 2 heures' }
+                ].map(e => `<div class="activity-item ${e.type}"><div class="activity-icon"><i class="fas fa-${e.icon}"></i></div><div class="activity-content"><div class="activity-title">${e.title}</div><div class="activity-description">${e.description}</div><div class="activity-time">${e.time}</div></div></div>`).join(''));
+            }
+            setupDataEvents() {
+                const e = document.getElementById('addClientBtn'), t = document.getElementById('addOrderBtn'), o = document.getElementById('addDeviceBtn');
+                e && e.addEventListener('click', () => this.showCrudModal('client', null)), t && t.addEventListener('click', () => this.showCrudModal('order', null)), o && o.addEventListener('click', () => this.showCrudModal('device', null));
+            }
+            loadViewData(e) { 
+                switch (e) { 
+                    case 'clients': this.loadClientsData(); break; 
+                    case 'orders': this.loadOrdersData(); break; 
+                    case 'devices': this.loadDevicesData(); break; 
+                    case 'payments': this.loadPaymentsData(); break; 
+                } 
+            }
+            loadClientsData() {
+                const e = JSON.parse(localStorage.getItem('geofleete_clients') || '[]'), t = document.getElementById('clientsTableBody'), o = document.getElementById('clientsTotal');
+                t && (t.innerHTML = e.map(e => `<tr>
+                    <td>${e.id}</td>
+                    <td><strong>${e.name}</strong></td>
+                    <td>${e.phone}</td>
+                    <td>${e.email}</td>
+                    <td>${e.company}</td>
+                    <td><span class="badge ${e.orders > 5 ? 'badge-success' : 'badge-info'}">${e.orders} commande${e.orders > 1 ? 's' : ''}</span></td>
+                    <td><span class="badge ${e.balance < 0 ? 'badge-danger' : 'badge-success'}">DH${Math.abs(e.balance).toLocaleString()} ${e.balance < 0 ? 'dû' : 'crédit'}</span></td>
+                    <td><span class="status ${e.status}"><span class="status-dot"></span>${'active' === e.status ? 'Actif' : 'Inactif'}</span></td>
+                    <td><div class="table-actions">
+                        <button class="action-btn edit" onclick="app.showCrudModal('client', ${e.id})"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete" onclick="app.deleteItem('client', ${e.id})"><i class="fas fa-trash"></i></button>
+                        <button class="action-btn view" onclick="app.viewDetails('client', ${e.id})"><i class="fas fa-eye"></i></button>
+                    </div></td>
+                </tr>`).join('')), o && (o.textContent = e.length), document.getElementById('clientsCount').textContent = e.length;
+            }
+            loadOrdersData() {
+                const e = JSON.parse(localStorage.getItem('geofleete_orders') || '[]'), t = document.getElementById('ordersTableBody'), o = document.getElementById('ordersTotal');
+                t && (t.innerHTML = e.map(e => `<tr>
+                    <td><strong>${e.id}</strong></td>
+                    <td>${e.date}</td>
+                    <td>${e.client}</td>
+                    <td>${e.duration}</td>
+                    <td><strong>DH${e.amount.toLocaleString()}</strong></td>
+                    <td><span class="badge ${e.paid === e.amount ? 'badge-success' : 'badge-warning'}">DH${e.paid.toLocaleString()}</span></td>
+                    <td><span class="badge ${e.remaining > 0 ? 'badge-danger' : 'badge-success'}">DH${e.remaining.toLocaleString()}</span></td>
+                    <td>${e.type}</td>
+                    <td><span class="badge ${'livrée' === e.status ? 'badge-success' : 'en cours' === e.status ? 'badge-warning' : 'badge-danger'}">${e.status.charAt(0).toUpperCase() + e.status.slice(1)}</span></td>
+                    <td><div class="table-actions">
+                        <button class="action-btn edit" onclick="app.showCrudModal('order', '${e.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete" onclick="app.deleteItem('order', '${e.id}')"><i class="fas fa-trash"></i></button>
+                        <button class="action-btn view" onclick="app.viewDetails('order', '${e.id}')"><i class="fas fa-eye"></i></button>
+                    </div></td>
+                </tr>`).join('')), o && (o.textContent = e.length), document.getElementById('ordersCount').textContent = e.length;
+            }
+            loadDevicesData() {
+                const e = JSON.parse(localStorage.getItem('geofleete_devices') || '[]'), t = document.getElementById('devicesTableBody'), o = document.getElementById('devicesTotal');
+                t && (t.innerHTML = e.map(e => `<tr>
+                    <td><strong>${e.id}</strong></td>
+                    <td>${e.name}</td>
+                    <td>${e.type}</td>
+                    <td><small>${e.imei}</small></td>
+                    <td><small>${e.sim}</small></td>
+                    <td>${e.client}</td>
+                    <td>${e.vehicle}</td>
+                    <td><span class="badge ${'actif' === e.status ? 'badge-success' : 'hors ligne' === e.status ? 'badge-danger' : 'badge-warning'}">${e.status.charAt(0).toUpperCase() + e.status.slice(1)}</span></td>
+                    <td>${e.lastActivity}</td>
+                    <td><div class="table-actions">
+                        <button class="action-btn edit" onclick="app.showCrudModal('device', '${e.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete" onclick="app.deleteItem('device', '${e.id}')"><i class="fas fa-trash"></i></button>
+                        <button class="action-btn view" onclick="app.viewDetails('device', '${e.id}')"><i class="fas fa-eye"></i></button>
+                    </div></td>
+                </tr>`).join('')), o && (o.textContent = e.length), document.getElementById('devicesCount').textContent = e.length;
+            }
+            loadPaymentsData() {
+                const e = JSON.parse(localStorage.getItem('geofleete_payments') || '[]'), t = document.getElementById('paymentsTableBody'), o = document.getElementById('paymentsTotal');
+                t && (t.innerHTML = e.map(e => `<tr>
+                    <td><strong>${e.id}</strong></td>
+                    <td>${e.date}</td>
+                    <td>${e.client}</td>
+                    <td>${e.order}</td>
+                    <td><strong>DH${e.amount.toLocaleString()}</strong></td>
+                    <td>${e.method}</td>
+                    <td><span class="badge ${'payé' === e.status ? 'badge-success' : 'en attente' === e.status ? 'badge-warning' : 'badge-danger'}">${e.status.charAt(0).toUpperCase() + e.status.slice(1)}</span></td>
+                    <td>${e.dueDate}</td>
+                    <td><div class="table-actions">
+                        <button class="action-btn edit" onclick="app.showCrudModal('payment', '${e.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="action-btn delete" onclick="app.deleteItem('payment', '${e.id}')"><i class="fas fa-trash"></i></button>
+                        <button class="action-btn view" onclick="app.viewDetails('payment', '${e.id}')"><i class="fas fa-eye"></i></button>
+                    </div></td>
+                </tr>`).join('')), o && (o.textContent = e.length);
+                
+                // Mettre à jour les résumés
+                const i = e.reduce((t, o) => t + ('payé' === o.status ? o.amount : 0), 0);
+                const n = e.reduce((t, o) => t + ('en attente' === o.status ? o.amount : 0), 0);
+                const r = e.reduce((t, o) => t + ('impayé' === o.status ? o.amount : 0), 0);
+                const a = e.reduce((t, o) => t + o.amount, 0);
+                
+                document.getElementById('paidAmount').textContent = `DH${i.toLocaleString()}`;
+                document.getElementById('pendingAmount').textContent = `DH${n.toLocaleString()}`;
+                document.getElementById('overdueAmount').textContent = `DH${r.toLocaleString()}`;
+                document.getElementById('totalAmount').textContent = `DH${a.toLocaleString()}`;
+                
+                // Mettre à jour le KPI du dashboard
+                document.getElementById('kpiPayments').textContent = `DH${n.toLocaleString()}`;
+                document.getElementById('paymentsCount').textContent = e.length;
+            }
+            showCrudModal(e, t) {
+                this.editingType = e, this.editingItem = t;
+                let o = '', i = '', n = null;
+                t && (n = JSON.parse(localStorage.getItem(`geofleete_${e}s`) || '[]').find(o => o.id === t));
+                
+                switch (e) {
+                    case 'client':
+                        o = t ? 'Modifier le client' : 'Nouveau client', i = `<div class="form-group"><label>Nom complet *</label><input type="text" id="modalClientName" class="form-control" value="${n ? n.name : ''}" placeholder="Nom du client" required></div><div class="form-group"><label>Téléphone *</label><input type="tel" id="modalClientPhone" class="form-control" value="${n ? n.phone : ''}" placeholder="0600000000" required></div><div class="form-group"><label>Email *</label><input type="email" id="modalClientEmail" class="form-control" value="${n ? n.email : ''}" placeholder="email@exemple.com" required></div><div class="form-group"><label>Société *</label><input type="text" id="modalClientCompany" class="form-control" value="${n ? n.company : ''}" placeholder="Nom de la société" required></div><div class="form-row"><div class="form-group"><label>Nombre de commandes</label><input type="number" id="modalClientOrders" class="form-control" value="${n ? n.orders : 0}" min="0"></div><div class="form-group"><label>Solde (DH)</label><input type="number" id="modalClientBalance" class="form-control" value="${n ? n.balance : 0}" step="0.01"></div></div><div class="form-group"><label>Statut</label><select id="modalClientStatus" class="form-control"><option value="active" ${n && 'active' === n.status ? 'selected' : ''}>Actif</option><option value="inactive" ${n && 'inactive' === n.status ? 'selected' : ''}>Inactif</option></select></div>`;
+                        break;
+                    case 'order':
+                        o = t ? 'Modifier la commande' : 'Nouvelle commande';
+                        const r = JSON.parse(localStorage.getItem('geofleete_clients') || '[]'), a = r.map(e => `<option value="${e.name}" ${n && n.client === e.name ? 'selected' : ''}>${e.name}</option>`).join('');
+                        i = `<div class="form-group"><label>ID Commande *</label><input type="text" id="modalOrderId" class="form-control" value="${n ? n.id : 'CMD-' + Date.now().toString().slice(-6)}" ${t ? 'readonly' : ''} required></div><div class="form-group"><label>Date *</label><input type="date" id="modalOrderDate" class="form-control" value="${n ? n.date : new Date().toISOString().split('T')[0]}" required></div><div class="form-group"><label>Client *</label><select id="modalOrderClient" class="form-control" required><option value="">Sélectionner un client</option>${a}</select></div><div class="form-row"><div class="form-group"><label>Montant total (DH) *</label><input type="number" id="modalOrderAmount" class="form-control" value="${n ? n.amount : ''}" placeholder="0.00" step="0.01" min="0" required></div><div class="form-group"><label>Montant payé (DH)</label><input type="number" id="modalOrderPaid" class="form-control" value="${n ? n.paid : 0}" placeholder="0.00" step="0.01" min="0"></div></div><div class="form-row"><div class="form-group"><label>Type *</label><select id="modalOrderType" class="form-control" required onchange="app.updateOrderDuration(this.value)"><option value="GPS Standard" ${n && 'GPS Standard' === n.type ? 'selected' : ''}>GPS Standard</option><option value="GPS Premium" ${n && 'GPS Premium' === n.type ? 'selected' : ''}>GPS Premium</option><option value="GPS Économique" ${n && 'GPS Économique' === n.type ? 'selected' : ''}>GPS Économique</option><option value="Installation" ${n && 'Installation' === n.type ? 'selected' : ''}>Installation</option><option value="Maintenance" ${n && 'Maintenance' === n.type ? 'selected' : ''}>Maintenance</option></select></div><div class="form-group"><label>Durée *</label><select id="modalOrderDuration" class="form-control" required><option value="1 mois" ${n && '1 mois' === n.duration ? 'selected' : ''}>1 mois</option><option value="3 mois" ${n && '3 mois' === n.duration ? 'selected' : ''}>3 mois</option><option value="6 mois" ${n && '6 mois' === n.duration ? 'selected' : ''}>6 mois</option><option value="12 mois" ${n && '12 mois' === n.duration ? 'selected' : ''}>12 mois</option><option value="24 mois" ${n && '24 mois' === n.duration ? 'selected' : ''}>24 mois</option></select></div></div><div class="form-group"><label>Statut *</label><select id="modalOrderStatus" class="form-control" required><option value="en cours" ${n && 'en cours' === n.status ? 'selected' : ''}>En cours</option><option value="livrée" ${n && 'livrée' === n.status ? 'selected' : ''}>Livrée</option><option value="annulée" ${n && 'annulée' === n.status ? 'selected' : ''}>Annulée</option></select></div>`;
+                        break;
+                    case 'device':
+                        o = t ? 'Modifier l\'appareil' : 'Nouvel appareil';
+                        const s = JSON.parse(localStorage.getItem('geofleete_clients') || '[]'), d = s.map(e => `<option value="${e.name}" ${n && n.client === e.name ? 'selected' : ''}>${e.name}</option>`).join('');
+                        i = `<div class="form-group"><label>ID Appareil *</label><input type="text" id="modalDeviceId" class="form-control" value="${n ? n.id : 'GPS-' + Date.now().toString().slice(-3)}" ${t ? 'readonly' : ''} required></div><div class="form-group"><label>Nom *</label><input type="text" id="modalDeviceName" class="form-control" value="${n ? n.name : ''}" placeholder="Ex: Tracker Camion 01" required></div><div class="form-row"><div class="form-group"><label>Type *</label><select id="modalDeviceType" class="form-control" required><option value="GPS Standard" ${n && 'GPS Standard' === n.type ? 'selected' : ''}>GPS Standard</option><option value="GPS Premium" ${n && 'GPS Premium' === n.type ? 'selected' : ''}>GPS Premium</option><option value="GPS Économique" ${n && 'GPS Économique' === n.type ? 'selected' : ''}>GPS Économique</option><option value="Caméra" ${n && 'Caméra' === n.type ? 'selected' : ''}>Caméra</option></select></div><div class="form-group"><label>Client *</label><select id="modalDeviceClient" class="form-control" required><option value="">Sélectionner un client</option>${d}</select></div></div><div class="form-row"><div class="form-group"><label>IMEI *</label><input type="text" id="modalDeviceImei" class="form-control" value="${n ? n.imei : ''}" placeholder="15 chiffres" pattern="[0-9]{15}" maxlength="15" required></div><div class="form-group"><label>Numéro SIM *</label><input type="text" id="modalDeviceSim" class="form-control" value="${n ? n.sim : ''}" placeholder="2126XXXXXXXX" pattern="2126[0-9]{8}" maxlength="12" required></div></div><div class="form-row"><div class="form-group"><label>Véhicule *</label><input type="text" id="modalDeviceVehicle" class="form-control" value="${n ? n.vehicle : ''}" placeholder="Nom du véhicule" required></div><div class="form-group"><label>Statut *</label><select id="modalDeviceStatus" class="form-control" required><option value="actif" ${n && 'actif' === n.status ? 'selected' : ''}>Actif</option><option value="hors ligne" ${n && 'hors ligne' === n.status ? 'selected' : ''}>Hors ligne</option><option value="maintenance" ${n && 'maintenance' === n.status ? 'selected' : ''}>Maintenance</option></select></div></div><div class="form-group"><label>Dernière activité</label><input type="datetime-local" id="modalDeviceLastActivity" class="form-control" value="${n ? n.lastActivity.replace(' ', 'T') : new Date().toISOString().slice(0, 16)}"></div>`;
+                        break;
+                    case 'payment':
+                        o = t ? 'Modifier le paiement' : 'Nouveau paiement';
+                        const l = JSON.parse(localStorage.getItem('geofleete_clients') || '[]'), c = l.map(e => `<option value="${e.name}" ${n && n.client === e.name ? 'selected' : ''}>${e.name}</option>`).join('');
+                        const u = JSON.parse(localStorage.getItem('geofleete_orders') || '[]'), p = u.map(e => `<option value="${e.id}" ${n && n.order === e.id ? 'selected' : ''}>${e.id} - ${e.client}</option>`).join('');
+                        i = `<div class="form-group"><label>ID Paiement *</label><input type="text" id="modalPaymentId" class="form-control" value="${n ? n.id : 'PAY-' + Date.now().toString().slice(-3)}" ${t ? 'readonly' : ''} required></div><div class="form-group"><label>Date *</label><input type="date" id="modalPaymentDate" class="form-control" value="${n ? n.date : new Date().toISOString().split('T')[0]}" required></div><div class="form-row"><div class="form-group"><label>Client *</label><select id="modalPaymentClient" class="form-control" required><option value="">Sélectionner un client</option>${c}</select></div><div class="form-group"><label>Commande associée</label><select id="modalPaymentOrder" class="form-control"><option value="">Aucune</option>${p}</select></div></div><div class="form-row"><div class="form-group"><label>Montant (DH) *</label><input type="number" id="modalPaymentAmount" class="form-control" value="${n ? n.amount : ''}" placeholder="0.00" step="0.01" min="0" required></div><div class="form-group"><label>Méthode de paiement *</label><select id="modalPaymentMethod" class="form-control" required><option value="Virement" ${n && 'Virement' === n.method ? 'selected' : ''}>Virement</option><option value="Espèces" ${n && 'Espèces' === n.method ? 'selected' : ''}>Espèces</option><option value="Chèque" ${n && 'Chèque' === n.method ? 'selected' : ''}>Chèque</option><option value="Carte" ${n && 'Carte' === n.method ? 'selected' : ''}>Carte bancaire</option><option value="Autre" ${n && 'Autre' === n.method ? 'selected' : ''}>Autre</option></select></div></div><div class="form-row"><div class="form-group"><label>Statut *</label><select id="modalPaymentStatus" class="form-control" required><option value="payé" ${n && 'payé' === n.status ? 'selected' : ''}>Payé</option><option value="en attente" ${n && 'en attente' === n.status ? 'selected' : ''}>En attente</option><option value="impayé" ${n && 'impayé' === n.status ? 'selected' : ''}>Impayé</option><option value="annulé" ${n && 'annulé' === n.status ? 'selected' : ''}>Annulé</option></select></div><div class="form-group"><label>Date d'échéance</label><input type="date" id="modalPaymentDueDate" class="form-control" value="${n ? n.dueDate : ''}"></div></div>`;
+                        break;
+                }
+                const g = document.createElement('div');
+                g.className = 'modal', g.innerHTML = `<div class="modal-header"><h2>${o}</h2><button class="modal-close">&times;</button></div><div class="modal-body"><form id="crudForm">${i}</form></div><div class="modal-footer"><button class="btn btn-secondary" id="modalCancel">Annuler</button><button class="btn btn-primary" id="modalSubmit">${t ? 'Mettre à jour' : 'Créer'}</button></div>`;
+                const h = document.getElementById('modalContainer');
+                h.innerHTML = '', h.appendChild(g), h.classList.add('show'), g.querySelector('.modal-close').addEventListener('click', () => { h.classList.remove('show'); }), g.querySelector('#modalCancel').addEventListener('click', () => { h.classList.remove('show'); }), g.querySelector('#modalSubmit').addEventListener('click', () => { this.saveItem(e, t); }), 'order' === e && !t && setTimeout(() => { const e = document.getElementById('modalOrderType'); e && this.updateOrderDuration(e.value); }, 100);
+            }
+            updateOrderDuration(e) {
+                const t = document.getElementById('modalOrderDuration');
+                if (!t) return;
+                const o = { 'GPS Standard': '12 mois', 'GPS Premium': '24 mois', 'GPS Économique': '6 mois', 'Installation': '1 mois', 'Maintenance': '3 mois' };
+                o[e] && (t.value = o[e]);
+            }
+            saveItem(e, t) {
+                let o = !0, i = {};
+                switch (e) {
+                    case 'client':
+                        const n = document.getElementById('modalClientName').value.trim(), r = document.getElementById('modalClientPhone').value.trim(), a = document.getElementById('modalClientEmail').value.trim(), s = document.getElementById('modalClientCompany').value.trim(), d = parseInt(document.getElementById('modalClientOrders').value) || 0, l = parseFloat(document.getElementById('modalClientBalance').value) || 0, c = document.getElementById('modalClientStatus').value;
+                        n && r && a && s || (o = !1, this.showToast('Erreur', 'Veuillez remplir tous les champs obligatoires', 'error')), o && (i = { id: t || Date.now(), name: n, phone: r, email: a, company: s, orders: d, balance: l, status: c });
+                        break;
+                    case 'order':
+                        const u = document.getElementById('modalOrderId').value.trim(), p = document.getElementById('modalOrderDate').value, g = document.getElementById('modalOrderClient').value, h = document.getElementById('modalOrderDuration').value, m = parseFloat(document.getElementById('modalOrderAmount').value), f = parseFloat(document.getElementById('modalOrderPaid').value) || 0, v = document.getElementById('modalOrderType').value, b = document.getElementById('modalOrderStatus').value;
+                        u && p && g && h && m && m > 0 || (o = !1, this.showToast('Erreur', 'Veuillez remplir tous les champs obligatoires', 'error')), o && (i = { id: u, date: p, client: g, duration: h, amount: m, paid: f, remaining: m - f, type: v, status: b });
+                        break;
+                    case 'device':
+                        const y = document.getElementById('modalDeviceId').value.trim(), w = document.getElementById('modalDeviceName').value.trim(), C = document.getElementById('modalDeviceType').value, x = document.getElementById('modalDeviceImei').value.trim(), k = document.getElementById('modalDeviceSim').value.trim(), T = document.getElementById('modalDeviceClient').value, O = document.getElementById('modalDeviceVehicle').value.trim(), A = document.getElementById('modalDeviceStatus').value, I = document.getElementById('modalDeviceLastActivity').value.replace('T', ' ');
+                        /^[0-9]{15}$/.test(x) || (this.showToast('Erreur', 'L\'IMEI doit contenir exactement 15 chiffres', 'error'), o = !1), /^2126[0-9]{8}$/.test(k) || (this.showToast('Erreur', 'Le numéro SIM doit être au format 2126XXXXXXXX', 'error'), o = !1), y && w && C && T && O || (o = !1, this.showToast('Erreur', 'Veuillez remplir tous les champs obligatoires', 'error')), o && (i = { id: y, name: w, type: C, imei: x, sim: k, client: T, vehicle: O, status: A, lastActivity: I });
+                        break;
+                    case 'payment':
+                        const M = document.getElementById('modalPaymentId').value.trim(), P = document.getElementById('modalPaymentDate').value, D = document.getElementById('modalPaymentClient').value, L = document.getElementById('modalPaymentOrder').value, N = parseFloat(document.getElementById('modalPaymentAmount').value), $ = document.getElementById('modalPaymentMethod').value, E = document.getElementById('modalPaymentStatus').value, F = document.getElementById('modalPaymentDueDate').value;
+                        M && P && D && N && N > 0 || (o = !1, this.showToast('Erreur', 'Veuillez remplir tous les champs obligatoires', 'error')), o && (i = { id: M, date: P, client: D, order: L, amount: N, method: $, status: E, dueDate: F });
+                        break;
+                }
+                if (!o) return;
+                const n = JSON.parse(localStorage.getItem(`geofleete_${e}s`) || '[]');
+                if (t) { const o = 'client' === e ? n.findIndex(e => e.id === t) : n.findIndex(e => e.id === t); o !== -1 && (n[o] = i, this.showToast('Succès', `${'client' === e ? 'Client' : 'order' === e ? 'Commande' : 'device' === e ? 'Appareil' : 'Paiement'} mis à jour avec succès`, 'success')); } else n.push(i), this.showToast('Succès', `${'client' === e ? 'Client' : 'order' === e ? 'Commande' : 'device' === e ? 'Appareil' : 'Paiement'} créé avec succès`, 'success');
+                localStorage.setItem(`geofleete_${e}s`, JSON.stringify(n)), document.getElementById('modalContainer').classList.remove('show'), this.loadViewData(e + 's'), this.updateDashboardCounters();
+            }
+            deleteItem(e, t) { if (!confirm(`Êtes-vous sûr de vouloir supprimer ce ${e} ?`)) return; const o = JSON.parse(localStorage.getItem(`geofleete_${e}s`) || '[]'), i = 'client' === e ? o.filter(e => e.id !== t) : o.filter(e => e.id !== t); localStorage.setItem(`geofleete_${e}s`, JSON.stringify(i)), this.showToast('Succès', `${'client' === e ? 'Client' : 'order' === e ? 'Commande' : 'device' === e ? 'Appareil' : 'Paiement'} supprimé avec succès`, 'success'), this.loadViewData(e + 's'), this.updateDashboardCounters(); }
+            viewDetails(e, t) {
+                const o = JSON.parse(localStorage.getItem(`geofleete_${e}s`) || '[]'), i = 'client' === e ? o.find(e => e.id === t) : o.find(e => e.id === t);
+                if (!i) return;
+                let n = '', r = '';
+                switch (e) {
+                    case 'client':
+                        r = `Détails du client: ${i.name}`, n = `<div style="display: grid; gap: 1rem;"><div><strong>ID:</strong> ${i.id}</div><div><strong>Nom:</strong> ${i.name}</div><div><strong>Téléphone:</strong> ${i.phone}</div><div><strong>Email:</strong> ${i.email}</div><div><strong>Société:</strong> ${i.company}</div><div><strong>Commandes:</strong> ${i.orders}</div><div><strong>Solde:</strong> <span class="badge ${i.balance < 0 ? 'badge-danger' : 'badge-success'}">DH${Math.abs(i.balance).toLocaleString()} ${i.balance < 0 ? 'dû' : 'crédit'}</span></div><div><strong>Statut:</strong> <span class="status ${i.status}"><span class="status-dot"></span>${'active' === i.status ? 'Actif' : 'Inactif'}</span></div></div>`;
+                        break;
+                    case 'order':
+                        r = `Détails de la commande: ${i.id}`, n = `<div style="display: grid; gap: 1rem;"><div><strong>ID Commande:</strong> ${i.id}</div><div><strong>Date:</strong> ${i.date}</div><div><strong>Client:</strong> ${i.client}</div><div><strong>Durée:</strong> ${i.duration}</div><div><strong>Montant total:</strong> DH${i.amount.toLocaleString()}</div><div><strong>Montant payé:</strong> <span class="badge ${i.paid === i.amount ? 'badge-success' : 'badge-warning'}">DH${i.paid.toLocaleString()}</span></div><div><strong>Reste à payer:</strong> <span class="badge ${i.remaining > 0 ? 'badge-danger' : 'badge-success'}">DH${i.remaining.toLocaleString()}</span></div><div><strong>Type:</strong> ${i.type}</div><div><strong>Statut:</strong> <span class="badge ${'livrée' === i.status ? 'badge-success' : 'en cours' === i.status ? 'badge-warning' : 'badge-danger'}">${i.status.charAt(0).toUpperCase() + i.status.slice(1)}</span></div></div>`;
+                        break;
+                    case 'device':
+                        r = `Détails de l'appareil: ${i.id}`, n = `<div style="display: grid; gap: 1rem;"><div><strong>ID Appareil:</strong> ${i.id}</div><div><strong>Nom:</strong> ${i.name}</div><div><strong>Type:</strong> ${i.type}</div><div><strong>IMEI:</strong> ${i.imei}</div><div><strong>SIM:</strong> ${i.sim}</div><div><strong>Client:</strong> ${i.client}</div><div><strong>Véhicule:</strong> ${i.vehicle}</div><div><strong>Statut:</strong> <span class="badge ${'actif' === i.status ? 'badge-success' : 'hors ligne' === i.status ? 'badge-danger' : 'badge-warning'}">${i.status.charAt(0).toUpperCase() + i.status.slice(1)}</span></div><div><strong>Dernière activité:</strong> ${i.lastActivity}</div></div>`;
+                        break;
+                    case 'payment':
+                        r = `Détails du paiement: ${i.id}`, n = `<div style="display: grid; gap: 1rem;"><div><strong>ID Paiement:</strong> ${i.id}</div><div><strong>Date:</strong> ${i.date}</div><div><strong>Client:</strong> ${i.client}</div><div><strong>Commande:</strong> ${i.order || 'Non spécifiée'}</div><div><strong>Montant:</strong> DH${i.amount.toLocaleString()}</div><div><strong>Méthode:</strong> ${i.method}</div><div><strong>Statut:</strong> <span class="badge ${'payé' === i.status ? 'badge-success' : 'en attente' === i.status ? 'badge-warning' : 'badge-danger'}">${i.status.charAt(0).toUpperCase() + i.status.slice(1)}</span></div><div><strong>Date d'échéance:</strong> ${i.dueDate}</div></div>`;
+                        break;
+                }
+                const a = document.createElement('div');
+                a.className = 'modal', a.innerHTML = `<div class="modal-header"><h2>${r}</h2><button class="modal-close">&times;</button></div><div class="modal-body">${n}</div><div class="modal-footer"><button class="btn btn-secondary" id="modalClose">Fermer</button></div>`;
+                const s = document.getElementById('modalContainer');
+                s.innerHTML = '', s.appendChild(a), s.classList.add('show'), a.querySelector('.modal-close').addEventListener('click', () => { s.classList.remove('show'); }), a.querySelector('#modalClose').addEventListener('click', () => { s.classList.remove('show'); });
+            }
+            updateDashboardCounters() {
+                const e = JSON.parse(localStorage.getItem('geofleete_clients') || '[]'), t = JSON.parse(localStorage.getItem('geofleete_orders') || '[]'), o = JSON.parse(localStorage.getItem('geofleete_devices') || '[]'), i = JSON.parse(localStorage.getItem('geofleete_payments') || '[]');
+                document.getElementById('kpiClients').textContent = e.length, document.getElementById('kpiOrders').textContent = t.length, document.getElementById('kpiDevices').textContent = o.length;
+                const n = i.reduce((e, t) => t.status === 'en attente' ? e + t.amount : e, 0);
+                document.getElementById('kpiPayments').textContent = `DH${n.toLocaleString()}`;
+                
+                const r = t.reduce((e, t) => e + t.amount, 0);
+                document.getElementById('kpiRevenue').textContent = `DH${r.toLocaleString()}`;
+                
+                document.getElementById('clientsCount').textContent = e.length;
+                document.getElementById('ordersCount').textContent = t.length;
+                document.getElementById('devicesCount').textContent = o.length;
+                document.getElementById('paymentsCount').textContent = i.length;
+            }
+            handleLogout() { localStorage.removeItem('geofleete_current_user'), this.currentUser = null, this.showAuth(), this.showToast('Déconnexion', 'Vous avez été déconnecté avec succès', 'info'); }
+            initializeDateTime() { this.updateDateTime(); setInterval(() => this.updateDateTime(), 6e4); }
+            updateDateTime() {
+                const e = new Date(), t = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }, o = { hour: '2-digit', minute: '2-digit' }, i = document.getElementById('currentDate'), n = document.getElementById('currentTime');
+                i && (i.textContent = e.toLocaleDateString('fr-FR', t)), n && (n.textContent = e.toLocaleTimeString('fr-FR', o));
+            }
+            validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+            showFormError(e, t) { const o = document.getElementById(e); o && (o.textContent = t, o.classList.add('show')); }
+            showToast(e, t, o = 'info') {
+                const i = document.getElementById('toastContainer');
+                if (!i) return;
+                const n = 'toast-' + Date.now(), r = { success: 'check-circle', error: 'exclamation-circle', warning: 'exclamation-triangle', info: 'info-circle' }, a = document.createElement('div');
+                a.className = `toast ${o}`, a.id = n, a.innerHTML = `<div class="toast-icon"><i class="fas fa-${r[o] || 'info-circle'}"></i></div><div class="toast-content"><div class="toast-title">${e}</div><div class="toast-message">${t}</div></div><button class="toast-close"><i class="fas fa-times"></i></button>`, i.appendChild(a), a.querySelector('.toast-close').addEventListener('click', () => { a.remove(); }), setTimeout(() => { const e = document.getElementById(n); e && (e.style.opacity = '0', e.style.transform = 'translateX(100%)', setTimeout(() => e.remove(), 300)); }, 5e3);
+            }
+            exportPayments() {
+                const e = JSON.parse(localStorage.getItem('geofleete_payments') || '[]');
+                if (e.length === 0) {
+                    this.showToast('Export', 'Aucun paiement à exporter', 'warning');
+                    return;
+                }
+                
+                let t = "ID Paiement,Date,Client,Commande,Montant,Méthode,Statut,Date d'échéance\n";
+                e.forEach(o => {
+                    t += `${o.id},${o.date},${o.client},${o.order || ''},DH${o.amount},${o.method},${o.status},${o.dueDate || ''}\n`;
+                });
+                
+                const o = document.createElement('a'), i = new Blob([t], { type: 'text/csv;charset=utf-8;' });
+                o.href = URL.createObjectURL(i), o.download = `paiements_${new Date().toISOString().split('T')[0]}.csv`, document.body.appendChild(o), o.click(), document.body.removeChild(o);
+                
+                this.showToast('Export réussi', 'Les paiements ont été exportés en CSV', 'success');
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => { window.app = new GeoFleeteApp(); });
+    </script>
+</body>
+</html>

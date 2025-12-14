@@ -1,0 +1,357 @@
+/* ============================================
+   PURCHASES PAGE STYLES
+   ============================================ */
+
+/* Header Section */
+.purchases-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--primary-50), var(--info-50));
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--primary-200);
+}
+
+.purchases-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--secondary-900);
+    margin: 0;
+    flex: 1;
+}
+
+.purchases-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    background-color: var(--primary-600);
+    color: white;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 1.125rem;
+    margin: 0 1.5rem;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* Controls Section */
+.purchases-controls {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    align-items: flex-end;
+}
+
+.date-filter,
+.brand-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    max-width: 250px;
+}
+
+.date-filter label,
+.brand-filter label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--secondary-700);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.date-filter select,
+.brand-filter select {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--secondary-300);
+    border-radius: var(--radius-md);
+    background-color: white;
+    font-size: 0.9375rem;
+    color: var(--secondary-900);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+}
+
+.date-filter select:focus,
+.brand-filter select:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    background-color: white;
+}
+
+.date-filter select:hover,
+.brand-filter select:hover {
+    border-color: var(--primary-400);
+}
+
+/* Table Styling */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.table thead {
+    background-color: var(--secondary-50);
+    border-bottom: 2px solid var(--secondary-200);
+}
+
+.table thead th {
+    padding: 1rem;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--secondary-700);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr {
+    border-bottom: 1px solid var(--secondary-100);
+    transition: background-color var(--transition-fast);
+}
+
+.table tbody tr:hover {
+    background-color: var(--primary-50);
+}
+
+.table tbody td {
+    padding: 1rem;
+    color: var(--secondary-800);
+    font-size: 0.9375rem;
+}
+
+.table tbody td[style*="text-align: right"] {
+    text-align: right;
+    font-weight: 600;
+    color: var(--primary-600);
+}
+
+.table tbody td[style*="text-align: center"] {
+    text-align: center;
+}
+
+/* Brand Badge */
+.brand-badge {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    background-color: var(--info-50);
+    color: var(--info-700);
+    border: 1px solid var(--info-300);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+/* Note Text - Truncated */
+.note-text {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.875rem;
+    color: var(--secondary-600);
+}
+
+/* Table Info */
+.table-info {
+    margin-top: 1rem;
+    color: var(--secondary-500);
+    font-size: 0.875rem;
+    padding: 0 1rem;
+}
+
+/* Action Buttons */
+.btn-icon {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--primary-600);
+    padding: 0.5rem;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    min-height: 2rem;
+}
+
+.btn-icon:hover {
+    background-color: var(--primary-50);
+    color: var(--primary-700);
+    transform: scale(1.1);
+}
+
+.btn-icon:active {
+    transform: scale(0.95);
+}
+
+.btn-icon.delete {
+    color: var(--danger-600);
+}
+
+.btn-icon.delete:hover {
+    background-color: var(--danger-50);
+    color: var(--danger-700);
+}
+
+/* Summary Section */
+.purchases-summary {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--primary-50), var(--success-50));
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--primary-200);
+}
+
+.summary-stat {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background-color: white;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--secondary-200);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    transition: all var(--transition-fast);
+}
+
+.summary-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    background-color: var(--primary-100);
+    border-radius: var(--radius-md);
+    color: var(--primary-600);
+    font-size: 1.5rem;
+}
+
+.stat-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--secondary-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--secondary-900);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .purchases-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .date-filter,
+    .brand-filter {
+        max-width: 100%;
+    }
+
+    .purchases-summary {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+    .purchases-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+
+    .purchases-title {
+        font-size: 1.5rem;
+    }
+
+    .purchases-badge {
+        width: 2rem;
+        height: 2rem;
+        font-size: 1rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.8125rem;
+    }
+
+    .purchases-controls {
+        gap: 1rem;
+    }
+
+    .note-text {
+        max-width: 150px;
+    }
+
+    .purchases-summary {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem;
+    }
+
+    .summary-stat {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .purchases-header {
+        padding: 1rem;
+    }
+
+    .purchases-title {
+        font-size: 1.25rem;
+    }
+
+    .table thead th,
+    .table tbody td {
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .date-filter,
+    .brand-filter {
+        max-width: 100%;
+    }
+
+    .stat-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.25rem;
+    }
+
+    .stat-value {
+        font-size: 1.25rem;
+    }
+
+    .purchases-controls {
+        flex-direction: column;
+    }
+}
